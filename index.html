@@ -126,10 +126,11 @@
 
     .profile-units {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 1.5rem;
       width: 100%;
-      margin-bottom: 3rem;
+      max-width: 420px;
+      margin: 0 auto 3rem;
       opacity: 0;
       animation: fadeUp 0.9s 0.65s forwards;
     }
@@ -235,7 +236,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 2px;
-      background: var(--dark-3);
+      background: #ffffff;
       position: relative;
       z-index: 1;
     }
@@ -369,11 +370,6 @@
       </p>
 
       <div class="profile-units">
-        <a href="TechnicalSkills.html" class="profile-unit">
-          <span class="unit-icon">⚙️</span>
-          <div class="unit-title">Technical Skills</div>
-          <p class="unit-desc">Track your progress in sciences, mathematics, computing and more.</p>
-        </a>
         <a href="LanguageSkills.html" class="profile-unit">
           <span class="unit-icon">🌐</span>
           <div class="unit-title">Language Skills</div>
