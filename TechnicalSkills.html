@@ -1,1 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Skills — Elitera Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
+    :root {
+      --blue: #1a1a8c;
+      --blue-light: #dce8ff;
+      --blue-mid: #c8d9ff;
+      --muted: #444455;
+      --off-white: #1a1a2e;
+      --white: #ffffff;
+      --green: #1a7a4a;
+      --green-light: #d4f0e0;
+      --red: #8c1a1a;
+      --red-light: #f0d4d4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #f5f7ff;
+      color: var(--off-white);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 5vw;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid rgba(26,26,140,0.1);
+    }
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .logo span { color: var(--off-white); font-weight: 300; }
+    .nav-back {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--blue);
+      border: 1px solid var(--blue);
+      padding: 0.5rem 1.2rem;
+      text-decoration: none;
+      transition: background 0.25s, color 0.25s;
+    }
+    .nav-back:hover { background: var(--blue); color: #fff; }
+
+    /* HERO HEADER */
+    .page-header {
+      padding: 8rem 5vw 3rem;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--blue);
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .page-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 300;
+      color: var(--blue);
+      margin-bottom: 0.8rem;
+    }
+    .page-header h1 em { font-style: italic; color: inherit; }
+    .page-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+
+    /* QUIZ CONTAINER */
+    .quiz-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 5vw 6rem;
+    }
+
+    /* PROGRESS */
+    .progress-bar-wrap {
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--blue-mid);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 2px;
+      width: 10%;
+      transition: width 0.4s ease;
+    }
+    .progress-text {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* QUESTION CARD */
+    .question-card {
+      background: var(--white);
+      border: 1px solid rgba(26,26,140,0.12);
+      border-top: 3px solid var(--blue);
+      padding: 2.5rem;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.4s ease forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-number {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+    .q-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: var(--off-white);
+      line-height: 1.5;
+      margin-bottom: 1.8rem;
+    }
+
+    /* OPTIONS */
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .option-btn {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 0.9rem 1.2rem;
+      border: 1px solid rgba(26,26,140,0.2);
+      background: #f5f7ff;
+      color: var(--off-white);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      line-height: 1.4;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+    .option-btn.correct {
+      background: var(--green-light) !important;
+      border-color: var(--green) !important;
+      color: var(--green) !important;
+    }
+    .option-btn.wrong {
+      background: var(--red-light) !important;
+      border-color: var(--red) !important;
+      color: var(--red) !important;
+    }
+    .option-btn:disabled { cursor: default; }
+
+    /* FEEDBACK */
+    .feedback {
+      margin-top: 1.2rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      line-height: 1.6;
+      padding: 0.9rem 1.2rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct { background: var(--green-light); color: var(--green); }
+    .feedback.wrong   { background: var(--red-light);   color: var(--red); }
+
+    /* NAVIGATION BUTTONS */
+    .quiz-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+    }
+    .btn-nav {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.9rem 2rem;
+      border: 1px solid var(--blue);
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-nav:hover:not(:disabled) { background: var(--blue); color: #fff; }
+    .btn-nav:disabled { opacity: 0.3; cursor: default; }
+    .btn-nav.primary { background: var(--blue); color: #fff; }
+    .btn-nav.primary:hover:not(:disabled) { background: #2a2ab0; }
+
+    /* RESULTS */
+    .results-card {
+      background: var(--white);
+      border: 1px solid rgba(26,26,140,0.12);
+      border-top: 3px solid var(--blue);
+      padding: 3rem 2.5rem;
+      text-align: center;
+      display: none;
+    }
+    .results-card.show { display: block; animation: fadeUp 0.5s ease forwards; }
+    .results-score {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5rem;
+      color: var(--blue);
+      font-weight: 300;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .results-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .results-level {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      color: var(--off-white);
+      margin-bottom: 0.5rem;
+    }
+    .results-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+    }
+    .results-breakdown {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .breakdown-item { text-align: center; }
+    .breakdown-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      display: block;
+    }
+    .breakdown-num.green { color: var(--green); }
+    .breakdown-num.red   { color: var(--red); }
+    .breakdown-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @media (max-width: 550px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* COURSE GRID + STAGES */
+    .stage { display: none; }
+    .stage.show { display: block; }
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; max-width: 900px; margin: 0 auto; padding: 0 5vw 5rem; }
+    .course-card { background: var(--white); border: 1px solid rgba(26,26,140,0.12); border-top: 3px solid var(--blue); padding: 2rem 1.5rem; text-align: center; cursor: pointer; font-family: inherit; transition: transform 0.25s, box-shadow 0.25s; }
+    .course-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(26,26,140,0.1); }
+    .course-icon { font-size: 2.2rem; display: block; margin-bottom: 0.8rem; }
+    .course-name { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; color: var(--blue); display: block; margin-bottom: 0.35rem; }
+    .course-sub { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .stage-head { text-align: center; padding: 0 5vw 2rem; }
+    .stage-head h2 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 2rem; color: var(--blue); margin: 1.5rem 0 0.4rem; }
+    .stage-head p { font-size: 0.8rem; color: var(--muted); }
+
+    /* LESSONS + PAYWALL */
+    .lessons-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--blue); margin: 2rem 0 1rem; }
+    .lessons { text-align: left; margin-bottom: 1.5rem; }
+    .lesson { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 1.2rem; border: 1px solid rgba(26,26,140,0.15); background: #f5f7ff; margin-bottom: 0.5rem; font-size: 0.8rem; }
+    .lesson.locked span:first-child { filter: blur(3px); user-select: none; }
+    .lesson-tag { font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--blue); white-space: nowrap; }
+    .lesson.open .lesson-tag { color: var(--green); }
+    .paywall { border: 1px dashed var(--blue); background: var(--blue-light); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .paywall .price { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--blue); display: block; }
+    .paywall p { font-size: 0.75rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.6; }
+    .result-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+
+    /* PAYMENT MODAL */
+    .modal-bg { position: fixed; inset: 0; background: rgba(26,26,46,0.55); display: none; place-items: center; z-index: 200; }
+    .modal-bg.show { display: grid; }
+    .modal { background: var(--white); border-top: 4px solid var(--blue); padding: 2.2rem; width: min(420px, 92vw); }
+    .modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--blue); margin-bottom: 0.5rem; }
+    .modal p { font-size: 0.78rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.2rem; }
+    .modal label { display: block; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+    .modal select { width: 100%; padding: 0.7rem; border: 1px solid rgba(26,26,140,0.25); font-family: inherit; margin-bottom: 1.4rem; }
+    .modal .btn-nav { width: 100%; margin-bottom: 0.6rem; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="logo">Elitera<span> Academy</span></a>
+    <a href="index.html" class="nav-back">← Back</a>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <span class="eyebrow">Assessment Center</span>
+    <h1>Technical <em>Skills</em> Test</h1>
+    <p>Choose a course, take the exam for your level, then unlock the lessons that match your result.</p>
+  </div>
+
+  <!-- STAGE 1: COURSES -->
+  <div class="stage show" id="stageCourse">
+    <div class="course-grid" id="courseGrid"></div>
+  </div>
+
+  <!-- STAGE 2: EXAM -->
+  <div class="stage" id="stageQuiz">
+    <div class="stage-head">
+      <button class="btn-nav" onclick="showStage('stageCourse')">← All courses</button>
+      <h2 id="testTitle"></h2>
+      <p>Answer all 10 questions. The test decides your level.</p>
+    </div>
+    <div class="quiz-wrap">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">1 / 10</span>
+      </div>
+
+      <div id="questionContainer"></div>
+      <div class="results-card" id="resultsCard"></div>
+
+      <div class="quiz-nav" id="quizNav">
+        <button class="btn-nav" id="btnPrev" onclick="prevQuestion()" disabled>← Previous</button>
+        <button class="btn-nav primary" id="btnNext" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT MODAL -->
+  <div class="modal-bg" id="payModal">
+    <div class="modal">
+      <h3>Unlock your lessons</h3>
+      <p id="payInfo"></p>
+      <label for="payMethod">Payment method</label>
+      <select id="payMethod"><option>Edahabia / CIB card</option><option>Visa / Mastercard</option></select>
+      <button class="btn-nav primary" id="payBtn" onclick="confirmPay()">Pay now</button>
+      <button class="btn-nav" onclick="closePay()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    const Q = (q, options, answer) => ({ q, options, answer });
+
+    const questions = {
+      it: {
+        beginner: [
+          Q("Which component is considered the 'brain' of a computer that executes instructions?", ["RAM", "CPU (Central Processing Unit)", "Hard Drive", "Power Supply"], 1),
+          Q("What does 'RAM' stand for?", ["Random Access Memory", "Read Always Module", "Rapid Application Management", "Remote Access Machine"], 0),
+          Q("Which keyboard shortcut is standard for copying selected text or files?", ["Ctrl + V", "Ctrl + X", "Ctrl + C", "Ctrl + Z"], 2),
+          Q("Which of the following is an operating system?", ["Microsoft Word", "Windows 11", "Google Chrome", "Intel Core i7"], 1),
+          Q("What unit is commonly used to measure file storage size?", ["Hertz (Hz)", "Megabytes / Gigabytes (MB / GB)", "Pixels (px)", "Watts (W)"], 1)
+        ],
+        intermediate: [
+          Q("What is the main purpose of a firewall in a computer network?", ["To speed up Wi-Fi downloads", "To monitor and filter incoming and outgoing network traffic", "To defragment the hard drive", "To compress large video files"], 1),
+          Q("Which protocol is used to load web pages securely over an encrypted connection?", ["HTTP", "FTP", "HTTPS", "SMTP"], 2),
+          Q("In spreadsheets like Excel, which function calculates the average of a range of numbers?", ["=SUM()", "=COUNT()", "=AVERAGE()", "=MEDIAN()"], 2),
+          Q("What does 'SSD' stand for in modern computer storage?", ["System Software Disk", "Solid State Drive", "Serial Storage Device", "Standard Speed Data"], 1),
+          Q("What is phishing?", ["A hardware cooling technique", "A fraudulent attempt to steal sensitive info by disguising as a trusted entity", "A method for backing up cloud files", "A type of software update"], 1)
+        ],
+        advanced: [
+          Q("What is the function of DNS (Domain Name System)?", ["Encrypting local hard drives", "Translating human-readable domain names into IP addresses", "Assigning MAC addresses to network cards", "Managing virtual machine RAM"], 1),
+          Q("Which command in Windows Command Prompt displays the current IP configuration?", ["ping", "tracert", "ipconfig", "netstat"], 2),
+          Q("What is virtualization in computing?", ["Running multiple simulated virtual machines on a single physical host", "Connecting two monitors to one PC", "Storing passwords in a browser", "Converting analog audio to digital"], 0),
+          Q("What distinguishes an IPv6 address from an IPv4 address?", ["IPv6 uses 128-bit hexadecimal notation to support vastly more devices", "IPv6 only works on local offline networks", "IPv4 is newer and faster than IPv6", "IPv6 does not require a router"], 0),
+          Q("What does the principle of 'Least Privilege' mean in cybersecurity?", ["Users are given only the minimum access rights needed to perform their job", "All users share one administrator account", "Passwords never expire", "Firewalls are disabled for internal traffic"], 0)
+        ]
+      },
+      voiceover: {
+        beginner: [
+          Q("What is a 'pop filter' used for in voice-over recording?", ["Adding echo effects to the voice", "Reducing plosive bursts from 'P' and 'B' sounds", "Increasing microphone battery life", "Translating scripts automatically"], 1),
+          Q("Which type of microphone is most commonly used in studio voice-over work for crisp vocal detail?", ["Condenser microphone", "Built-in laptop mic", "Megaphone", "Contact pickup"], 0),
+          Q("What does 'room tone' refer to?", ["The color of the studio walls", "The natural ambient sound of a recording space when no one is speaking", "The pitch of the narrator's voice", "Background music volume"], 1),
+          Q("Why is proper hydration important before a recording session?", ["It makes the microphone louder", "It prevents mouth clicks and vocal fatigue", "It lowers room noise", "It speeds up audio export"], 1),
+          Q("What is 'pacing' in voice-over delivery?", ["How fast or slow the narrator reads the script", "The distance from the studio door", "The file format of the recording", "The price charged per word"], 0)
+        ],
+        intermediate: [
+          Q("What is 'clipping' in digital audio recording?", ["Cutting out breaths in editing", "Distortion caused when the audio signal exceeds the maximum recording level (0 dBFS)", "Adding background music under speech", "Saving a file as MP3"], 1),
+          Q("What is the ideal target peak level when recording raw vocals to leave safe headroom?", ["0 dB", "-12 dB to -6 dB", "-45 dB", "+6 dB"], 1),
+          Q("What does 'de-essing' do during post-production?", ["Removes background traffic noise", "Reduces harsh high-frequency 'S' and 'SH' sibilance", "Increases bass frequencies", "Speeds up the voice track"], 1),
+          Q("What is 'proximity effect' on directional microphones?", ["An increase in bass/low-end response when speaking very close to the mic", "Echo caused by a large empty room", "Static noise from a loose cable", "Loss of volume when turning away"], 0),
+          Q("Which audio format is uncompressed and preferred for delivering master voice-over files?", ["MP3 (128 kbps)", "WAV (24-bit / 48 kHz)", "AAC", "OGG"], 1)
+        ],
+        advanced: [
+          Q("What does a 'noise gate' processor do in a vocal chain?", ["Boosts quiet whispers", "Attenuates audio signals that fall below a set volume threshold", "Adds stereo reverb", "Corrects pitch automatically"], 1),
+          Q("What is the purpose of a compressor in voice-over mixing?", ["To reduce the dynamic range between the loudest and quietest parts of a performance", "To convert stereo tracks into mono", "To remove breath sounds completely", "To shorten the duration of the audio file"], 0),
+          Q("What is 'LUFS' used to measure?", ["Microphone impedance", "Perceived loudness across broadcast and streaming standards", "Room temperature", "Cable length"], 1),
+          Q("Why are acoustic panels used instead of egg cartons for studio treatment?", ["Acoustic foam/fiberglass absorbs mid-to-high reflections effectively, whereas egg cartons do not", "Egg cartons reflect too much bass", "Acoustic panels amplify the microphone signal", "Egg cartons are illegal in studios"], 0),
+          Q("In commercial voice-over, what is a 'buyout'?", ["Buying a new microphone", "A one-time fee granting the client unlimited usage rights for a defined period or perpetuity", "Canceling a recording session", "Hiring a second narrator"], 1)
+        ]
+      },
+      marketing: {
+        beginner: [
+          Q("What does 'CTR' stand for in digital marketing?", ["Cost To Run", "Click-Through Rate", "Customer Target Reach", "Content Trend Ratio"], 1),
+          Q("What is a 'Call to Action' (CTA)?", ["A prompt encouraging the audience to take a specific action, such as 'Shop Now' or 'Sign Up'", "A customer support phone number", "A social media profile picture", "An internal company memo"], 0),
+          Q("Which metric measures the total number of times an ad or post is displayed on screens?", ["Conversions", "Impressions", "Bounce Rate", "ROI"], 1),
+          Q("What is the main goal of content marketing?", ["Attracting and retaining an audience by creating valuable, relevant content", "Sending unsolicited spam emails", "Deleting negative comments", "Buying fake followers"], 0),
+          Q("What does 'B2C' mean?", ["Brand to Content", "Business to Consumer", "Back to Campaign", "Budget to Cost"], 1)
+        ],
+        intermediate: [
+          Q("What is 'A/B Testing' in paid ads and landing pages?", ["Running two variations of an ad or page to see which performs better", "Testing ads only on two days of the week", "Deleting half of an audience list", "Posting the same image twice"], 0),
+          Q("What does 'SEO' stand for?", ["Social Engagement Optimization", "Search Engine Optimization", "Sales Executive Operations", "Sponsored Event Outreach"], 1),
+          Q("What is a 'Lookalike Audience' on Meta (Facebook/Instagram) Ads?", ["People who follow your competitors", "New users whose profiles and behaviors resemble your existing best customers", "Only users who liked your last post", "Bots used to boost views"], 1),
+          Q("What is 'Engagement Rate' on a social media page?", ["Interactions (likes, comments, shares, saves) relative to reach or followers", "The speed at which a page loads", "The number of admins managing the page", "Total ad spend divided by days"], 0),
+          Q("What does 'CPA' measure in performance campaigns?", ["Cost Per Acquisition (cost to gain one customer or lead)", "Clicks Per Audience", "Content Per Account", "Customer Page Activity"], 0)
+        ],
+        advanced: [
+          Q("What is 'ROAS' (Return on Ad Spend)?", ["Total revenue generated divided by the amount spent on advertising", "Total followers gained per month", "Average time spent on a website", "Number of ads disapproved"], 0),
+          Q("What is the purpose of installing a Meta Pixel or tracking tag on a website?", ["To design website fonts", "To track visitor actions, measure conversions, and build retargeting audiences", "To block search engines from indexing", "To host product videos"], 1),
+          Q("In a marketing funnel, what characterizes the 'BOFU' (Bottom of Funnel) stage?", ["Cold audiences discovering the brand for the first time", "High-intent prospects ready to purchase or convert", "Former customers who unsubscribed", "General industry news readers"], 1),
+          Q("What is 'Customer Lifetime Value' (LTV)?", ["The total net profit a business expects to earn from a customer over the entire relationship", "The cost of a customer's first single order", "The age of the target demographic", "The duration of a single ad campaign"], 0),
+          Q("Why can high frequency in a paid ad campaign hurt performance?", ["It causes 'ad fatigue', leading to lower CTR and rising costs per result", "It automatically deletes the ad account", "It prevents ads from showing on mobile", "It lowers website loading speed"], 0)
+        ]
+      },
+      design: {
+        beginner: [
+          Q("Which color mode is standard for designs intended for physical print?", ["RGB", "CMYK", "HEX", "HSB"], 1),
+          Q("What does 'DPI' stand for when preparing images for print?", ["Digital Pixel Index", "Dots Per Inch", "Design Print Integration", "Dynamic Palette Input"], 1),
+          Q("Which type of graphic can be scaled to any size without losing sharpness or pixelating?", ["Raster image (JPEG)", "Vector graphic (SVG / AI)", "Screenshot (PNG)", "Bitmap"], 1),
+          Q("What is 'negative space' (white space) in graphic design?", ["Empty space around and between design elements that improves readability and balance", "An error where an image fails to load", "Only white-colored backgrounds", "The margin outside the artboard"], 0),
+          Q("Which file format supports transparent backgrounds for web graphics?", ["JPEG", "PNG", "BMP", "TXT"], 1)
+        ],
+        intermediate: [
+          Q("What is 'kerning' in typography?", ["The vertical spacing between lines of text", "The adjustment of space between individual pairs of characters", "Making all text bold and uppercase", "Aligning text to the right margin"], 1),
+          Q("What does 'visual hierarchy' achieve in a layout?", ["Guides the viewer's eye through elements in order of importance", "Makes every text element the exact same size", "Uses as many fonts as possible", "Fills 100% of the canvas with color"], 0),
+          Q("What are complementary colors on the color wheel?", ["Colors located directly opposite each other, creating strong contrast", "Three shades of the exact same color", "Only black, white, and gray", "Colors next to each other on the wheel"], 0),
+          Q("What is 'bleed' in print design?", ["Ink smudging on cheap paper", "Extending background artwork beyond the trim edge so no white border appears after cutting", "Reducing image opacity to 50%", "Exporting a file in grayscale"], 1),
+          Q("What is a 'Smart Object' in Adobe Photoshop?", ["A non-destructive layer container that preserves source image data during scaling or filtering", "An automatic logo generator", "A locked background layer", "A text spell-checker"], 0)
+        ],
+        advanced: [
+          Q("What is 'leading' (line-height) in editorial typography?", ["The baseline-to-baseline vertical distance between lines of text", "The thickness of a stroke outline", "The first letter of a chapter", "The margin width on a poster"], 0),
+          Q("Why is 300 DPI the standard resolution for high-quality print materials?", ["It ensures fine detail without visible pixelation at normal reading distance", "It reduces file size for email attachments", "Screens cannot display more than 300 DPI", "It converts RGB to CMYK automatically"], 0),
+          Q("What is the 'Golden Ratio' (approx. 1:1.618) used for in branding and layout?", ["Creating harmonious proportions in logos, grids, and compositions", "Calculating ink costs", "Measuring monitor brightness", "Setting video frame rates"], 0),
+          Q("When designing a brand identity system, what is a 'Brand Style Guide'?", ["A document defining logo usage, color codes, typography, and visual rules for consistency", "A list of printing shops", "A social media content calendar", "An invoice template"], 0),
+          Q("What is 'overprint' in prepress production?", ["Printing one ink color directly on top of another without knocking out the background", "Printing too many copies of a flyer", "Increasing brightness by 200%", "Using low-resolution web images"], 0)
+        ]
+      },
+      editing: {
+        beginner: [
+          Q("What does 'FPS' (Frames Per Second) represent in video?", ["File Processing Speed", "The number of individual still frames displayed per second", "Full Pixel Size", "Final Production Sound"], 1),
+          Q("Which tool on an editing timeline is used to split a clip into two parts?", ["Razor / Blade Tool", "Hand Tool", "Eyedropper Tool", "Zoom Tool"], 0),
+          Q("What is 'B-Roll' footage?", ["Deleted bloopers", "Supplemental footage cut over main dialogue or A-roll to add visual context", "Audio-only files", "The final exported video"], 1),
+          Q("What is a 'Jump Cut'?", ["An abrupt transition between two sequential shots of the same subject", "A slow fade to black", "A 360-degree camera spin", "A blurred background effect"], 0),
+          Q("Which aspect ratio is standard for vertical short-form videos (Reels, TikTok, Shorts)?", ["16:9", "9:16", "4:3", "21:9"], 1)
+        ],
+        intermediate: [
+          Q("What is a 'J-Cut' in video editing?", ["Audio from the next clip starts playing before the video cuts to it", "Video cuts before the audio starts", "The clip is rotated 90 degrees", "The video fades out in a J shape"], 0),
+          Q("Why do editors use 'Proxy' files during editing?", ["To edit high-resolution footage smoothly using lightweight lower-res copies", "To add subtitles automatically", "To boost audio volume", "To watermark drafts"], 0),
+          Q("What is the main purpose of a 'LUT' (Look-Up Table)?", ["To apply a mathematical color transformation for color correction or grading", "To organize project folders", "To sync external microphones", "To stabilize shaky footage"], 0),
+          Q("What does 'Keyframing' allow an editor to do?", ["Animate properties like position, scale, opacity, or volume over time", "Lock a track from accidental edits", "Export only one frame as a JPEG", "Remove green screen backgrounds"], 0),
+          Q("Which export codec is most widely used for web delivery (YouTube, social media)?", ["H.264 (MP4)", "RAW CinemaDNG", "Uncompressed AVI", "AIFF"], 0)
+        ],
+        advanced: [
+          Q("What is the primary advantage of shooting in a 'Log' (Logarithmic) color profile?", ["It preserves maximum dynamic range in highlights and shadows for color grading", "It produces ready-to-post saturated colors straight out of camera", "It reduces file size by 90%", "It eliminates the need for lighting"], 0),
+          Q("What distinguishes 'Color Correction' from 'Color Grading'?", ["Correction balances exposure and white balance accurately; grading creates a stylized creative mood", "They are identical terms", "Grading happens before filming", "Correction only applies to black-and-white video"], 0),
+          Q("What does 'Optical Flow' do when slowing down footage?", ["Generates interpolated intermediate frames by analyzing pixel motion", "Increases the audio pitch", "Crops the video to 4:3", "Removes background noise"], 0),
+          Q("What is 'Chroma Keying'?", ["Isolating and removing a specific color range (such as a green screen) to composite another background", "Adjusting audio frequencies", "Stabilizing horizon tilt", "Compressing bitrate"], 0),
+          Q("What does '4:2:2' refer to in video codecs?", ["Chroma subsampling, where color is sampled at half the horizontal resolution of luminance", "The aspect ratio of cinema screens", "Four audio tracks and two video tracks", "A 4-second fade transition"], 0)
+        ]
+      },
+      webdev: {
+        beginner: [
+          Q("What does 'HTML' stand for?", ["HyperText Markup Language", "HighTech Machine Learning", "Home Tool Management Link", "Hyperlink Text Mode Layout"], 0),
+          Q("Which technology is used to style colors, fonts, and layouts on a webpage?", ["HTML", "CSS", "SQL", "Python"], 1),
+          Q("Which HTML tag is used to create a clickable hyperlink?", ["<link>", "<a>", "<href>", "<button>"], 1),
+          Q("What is the role of JavaScript in web development?", ["Adding interactivity, dynamic logic, and DOM manipulation to web pages", "Hosting domain names", "Designing print brochures", "Replacing all HTML tags"], 0),
+          Q("What does 'Responsive Web Design' mean?", ["A website adapts its layout cleanly across desktop, tablet, and mobile screen sizes", "A website that only works on desktop monitors", "A website with fast customer support chat", "A site built without CSS"], 0)
+        ],
+        intermediate: [
+          Q("In CSS, which layout system is designed specifically for two-dimensional rows and columns?", ["Flexbox", "CSS Grid", "Float", "Inline-block"], 1),
+          Q("What is the 'DOM' (Document Object Model)?", ["A tree-like programming interface representing HTML elements so JavaScript can modify them", "A database server", "A CSS color format", "A web hosting provider"], 0),
+          Q("Which HTTP status code indicates that a requested page was not found?", ["200", "301", "404", "500"], 2),
+          Q("What is the difference between 'localStorage' and 'sessionStorage' in the browser?", ["localStorage persists after the browser closes; sessionStorage clears when the tab closes", "sessionStorage is larger than localStorage", "localStorage only stores images", "There is no difference"], 0),
+          Q("What does 'Git' help web developers do?", ["Track code changes, collaborate via branches, and revert to previous versions", "Design vector logos", "Buy domain names", "Compress MP4 videos"], 0)
+        ],
+        advanced: [
+          Q("What is an 'API' (Application Programming Interface) in modern web apps?", ["A structured way for the frontend and backend (or external services) to exchange data", "A CSS animation library", "A type of HTML heading", "A browser bookmark folder"], 0),
+          Q("What is 'CORS' (Cross-Origin Resource Sharing)?", ["A browser security mechanism controlling how web pages request resources from a different domain", "A CSS grid alignment property", "A JavaScript loop syntax", "A database backup tool"], 0),
+          Q("Why is 'semantic HTML' (e.g., <nav>, <main>, <article>) important?", ["It improves accessibility for screen readers and helps search engines understand page structure", "It makes pages load in 0 milliseconds", "It automatically styles buttons in blue", "It encrypts user passwords"], 0),
+          Q("What does 'SSR' (Server-Side Rendering) do?", ["Generates full HTML on the server before sending it to the browser for faster initial paint and SEO", "Stores all CSS inside inline style attributes", "Disables JavaScript in the browser", "Compresses PNG images"], 0),
+          Q("How can you prevent XSS (Cross-Site Scripting) vulnerabilities?", ["Sanitize and escape untrusted user input before rendering it in the DOM", "Use larger font sizes", "Store passwords in plain text", "Disable HTTPS"], 0)
+        ]
+      }
+    };
+
+    const COURSES = [
+      { id: 'it',        name: 'Computer Science / IT',                   sub: 'Course · Hardware, Networks & Office', icon: '💻' },
+      { id: 'voiceover', name: 'Voice-Over',                              sub: 'Course · Studio Recording & Narration', icon: '🎙️' },
+      { id: 'marketing', name: 'Digital Marketing & Page Management',     sub: 'Course · Ads, Growth & Social Media',  icon: '📈' },
+      { id: 'design',    name: 'Graphic Design',                          sub: 'Course · Branding, Print & Visuals',   icon: '🎨' },
+      { id: 'editing',   name: 'Video Editing',                           sub: 'Course · Cuts, Color & Post-Production', icon: '🎬' },
+      { id: 'webdev',    name: 'Website Development',                     sub: 'Course · HTML, CSS & Modern Web',      icon: '🌐' }
+    ];
+
+    const PRICE = '4,000 DA';
+    const TIER_COUNT = { beginner: 3, intermediate: 4, advanced: 3 };
+
+    const LESSONS = {
+      it: {
+        Beginner: ["Computer hardware & operating system essentials", "File management, shortcuts & productivity tools", "Word processing & spreadsheet fundamentals", "Safe browsing, passwords & basic troubleshooting"],
+        Intermediate: ["Advanced Excel formulas & data organization", "Network basics, Wi-Fi configuration & cloud storage", "Cybersecurity hygiene & phishing prevention", "System maintenance, backups & software management"],
+        Advanced: ["Networking protocols, IP addressing & DNS", "Virtualization & server environment basics", "Enterprise security & access control principles", "IT troubleshooting & automation workflows"]
+      },
+      voiceover: {
+        Beginner: ["Microphone types, setup & studio acoustics", "Breathing control, posture & vocal warm-ups", "Script analysis, pacing & clear articulation", "Recording clean audio & eliminating room noise"],
+        Intermediate: ["Gain staging, headroom & avoiding clipping", "Audio cleanup: EQ, de-essing & noise reduction", "Commercial, documentary & e-learning vocal styles", "Exporting broadcast-ready WAV & MP3 masters"],
+        Advanced: ["Compression, limiting & broadcast LUFS standards", "Character voices, narration & emotional range", "Building a professional voice-over demo reel", "Client pricing, usage rights & freelance pitching"]
+      },
+      marketing: {
+        Beginner: ["Optimizing Facebook, Instagram & TikTok business pages", "Content pillars, hooks & writing persuasive captions", "Understanding reach, impressions & engagement metrics", "Scheduling posts & managing community messages"],
+        Intermediate: ["Meta Ads Manager setup & campaign objectives", "Audience targeting, interests & lookalike audiences", "A/B testing creatives, headlines & calls to action", "SEO basics & driving traffic to landing pages"],
+        Advanced: ["Full-funnel ad strategy (TOFU, MOFU, BOFU)", "Meta Pixel tracking, retargeting & conversion events", "Scaling winning campaigns & optimizing ROAS / CPA", "Monthly client reporting & brand growth strategy"]
+      },
+      design: {
+        Beginner: ["Color theory, RGB vs. CMYK & resolution (DPI)", "Typography rules, font pairing & visual hierarchy", "Layout balance, grids & effective use of white space", "Designing social media posts & flyers from scratch"],
+        Intermediate: ["Vector illustration & logo construction principles", "Non-destructive photo editing, masks & Smart Objects", "Print preparation: bleed, margins & export settings", "Creating cohesive multi-slide carousels & banners"],
+        Advanced: ["Complete brand identity systems & style guides", "Editorial layout, kerning, leading & advanced grids", "Packaging mockups & prepress production workflows", "Building a client-ready graphic design portfolio"]
+      },
+      editing: {
+        Beginner: ["Timeline workflow, frame rates (FPS) & aspect ratios", "Clean cuts, J-cuts, L-cuts & pacing fundamentals", "Adding titles, lower thirds & background music", "Exporting crisp MP4 videos for YouTube & Reels"],
+        Intermediate: ["Smooth editing with proxy workflows", "Keyframing motion, speed ramps & transitions", "Audio mixing: balancing dialogue, SFX & music", "Color correction & applying creative LUTs"],
+        Advanced: ["Working with Log footage & dynamic range", "Cinematic color grading & shot matching", "Chroma keying (green screen) & compositing basics", "Client revisions, delivery specs & freelance workflow"]
+      },
+      webdev: {
+        Beginner: ["Semantic HTML5 structure & page elements", "CSS3 styling, colors, typography & box model", "Building responsive layouts with Flexbox & Grid", "Publishing your first website online"],
+        Intermediate: ["JavaScript fundamentals & DOM manipulation", "Interactive forms, menus & dynamic page state", "Working with browser storage & responsive breakpoints", "Version control essentials with Git & GitHub"],
+        Advanced: ["Fetching & displaying live data from REST APIs", "Performance optimization, SEO & web accessibility", "Frontend security best practices & clean architecture", "Deploying & maintaining production client websites"]
+      }
+    };
+
+    let currentTrack = 'it';
+    let testQs = [];
+    let currentIndex = 0;
+    let answered = [];
+
+    function showStage(id) {
+      document.querySelectorAll('.stage').forEach(el => el.classList.toggle('show', el.id === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildCourseGrid() {
+      document.getElementById('courseGrid').innerHTML = COURSES.map(c => `
+        <button class="course-card" onclick="selectTrack('${c.id}')">
+          <span class="course-icon">${c.icon}</span>
+          <span class="course-name">${c.name}</span>
+          <span class="course-sub">${c.sub}</span>
+        </button>`).join('');
+    }
+
+    function courseInfo() { return COURSES.find(c => c.id === currentTrack); }
+
+    function selectTrack(track) {
+      currentTrack = track;
+      startTest();
+    }
+
+    function buildTest(track) {
+      const pick = (arr, n) => arr.map(q => [Math.random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(x => x[1]);
+      const qs = [];
+      ['beginner', 'intermediate', 'advanced'].forEach(tier =>
+        pick(questions[track][tier], TIER_COUNT[tier]).forEach(q => qs.push({ ...q, tier })));
+      return qs;
+    }
+
+    function startTest() {
+      testQs = buildTest(currentTrack);
+      const c = courseInfo();
+      document.getElementById('testTitle').innerHTML = `${c.icon} ${c.name} · Level test`;
+      resetQuiz();
+      showStage('stageQuiz');
+    }
+
+    function resetQuiz() {
+      currentIndex = 0;
+      answered = [];
+      document.getElementById('resultsCard').classList.remove('show');
+      document.getElementById('questionContainer').style.display = 'block';
+      document.getElementById('quizNav').style.display = 'flex';
+      renderQuestion();
+    }
+
+    function getQuestions() {
+      return testQs;
+    }
+
+    function renderQuestion() {
+      const qs = getQuestions();
+      const total = qs.length;
+      const q = qs[currentIndex];
+
+      document.getElementById('progressFill').style.width = ((currentIndex + 1) / total * 100) + '%';
+      document.getElementById('progressText').textContent = (currentIndex + 1) + ' / ' + total;
+
+      document.getElementById('btnPrev').disabled = currentIndex === 0;
+
+      const isLast = currentIndex === total - 1;
+      const btnNext = document.getElementById('btnNext');
+      btnNext.textContent = isLast ? 'Finish ✓' : 'Next →';
+
+      btnNext.disabled = answered[currentIndex] === undefined;
+
+      const container = document.getElementById('questionContainer');
+      container.innerHTML = `
+        <div class="question-card">
+          <span class="q-number">Question ${currentIndex + 1} of ${total}</span>
+          <div class="q-text">${q.q}</div>
+          <div class="options" id="options">
+            ${q.options.map((opt, i) => `
+              <button class="option-btn" id="opt${i}" onclick="selectAnswer(${i})">${opt}</button>
+            `).join('')}
+          </div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      `;
+
+      if (answered[currentIndex] !== undefined) {
+        restoreAnswerState(currentIndex);
+      }
+    }
+
+    function selectAnswer(optionIndex) {
+      if (answered[currentIndex] !== undefined) return;
+
+      const qs = getQuestions();
+      const correct = qs[currentIndex].answer;
+      answered[currentIndex] = optionIndex;
+
+      document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+
+      document.getElementById('opt' + optionIndex).classList.add(optionIndex === correct ? 'correct' : 'wrong');
+      if (optionIndex !== correct) {
+        document.getElementById('opt' + correct).classList.add('correct');
+      }
+
+      const fb = document.getElementById('feedback');
+      fb.classList.add('show');
+      if (optionIndex === correct) {
+        fb.classList.add('correct');
+        fb.textContent = '✓ Correct! Skill milestone verified.';
+      } else {
+        fb.classList.add('wrong');
+        fb.textContent = '✗ Incorrect. The correct answer was: "' + qs[currentIndex].options[correct] + '"';
+      }
+
+      document.getElementById('btnNext').disabled = false;
+    }
+
+    function restoreAnswerState(index) {
+      const qs = getQuestions();
+      const correct = qs[index].answer;
+      const selected = answered[index];
+
+      document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+      document.getElementById('opt' + selected).classList.add(selected === correct ? 'correct' : 'wrong');
+      if (selected !== correct) {
+        document.getElementById('opt' + correct).classList.add('correct');
+      }
+
+      const fb = document.getElementById('feedback');
+      fb.classList.add('show');
+      if (selected === correct) {
+        fb.className = 'feedback show correct';
+        fb.textContent = '✓ Correct! Skill milestone verified.';
+      } else {
+        fb.className = 'feedback show wrong';
+        fb.textContent = '✗ Incorrect. The correct answer was: "' + qs[index].options[correct] + '"';
+      }
+    }
+
+    function nextQuestion() {
+      const qs = getQuestions();
+      if (answered[currentIndex] === undefined) return;
+
+      if (currentIndex < qs.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function placeLevel() {
+      const sc = { beginner: 0, intermediate: 0, advanced: 0 };
+      testQs.forEach((q, i) => { if (answered[i] === q.answer) sc[q.tier]++; });
+      if (sc.beginner < 2 || sc.intermediate < 2) return 'Beginner';
+      if (sc.advanced < 2) return 'Intermediate';
+      return 'Advanced';
+    }
+
+    function isPaid(lvl) {
+      try { return localStorage.getItem(`paid:tech:${currentTrack}:${lvl}`) === '1'; } catch (e) { return false; }
+    }
+
+    function showResults() {
+      const qs = getQuestions();
+      let correct = 0;
+      qs.forEach((q, i) => { if (answered[i] === q.answer) correct++; });
+      const total = qs.length;
+      const pct = Math.round((correct / total) * 100);
+      const lvl = placeLevel();
+      const c = courseInfo();
+
+      const desc = `Based on your answers, your ${c.name} level is ${lvl}. The lessons below match this level.`;
+
+      document.getElementById('questionContainer').style.display = 'none';
+      document.getElementById('quizNav').style.display = 'none';
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('progressText').textContent = total + ' / ' + total;
+
+      const card = document.getElementById('resultsCard');
+      card.classList.add('show');
+      card.innerHTML = `
+        <div class="results-score">${pct}%</div>
+        <div class="results-label">${c.icon} ${c.name} level test result</div>
+        <div class="results-level">Your level: ${lvl}</div>
+        <p class="results-desc">${desc}</p>
+        <div class="results-breakdown">
+          <div class="breakdown-item"><span class="breakdown-num green">${correct}</span><span class="breakdown-tag">Correct</span></div>
+          <div class="breakdown-item"><span class="breakdown-num red">${total - correct}</span><span class="breakdown-tag">Wrong</span></div>
+          <div class="breakdown-item"><span class="breakdown-num" style="color:var(--blue)">${total}</span><span class="breakdown-tag">Total</span></div>
+        </div>
+        <div id="lessonsBox"></div>
+        <div class="result-actions">
+          <button class="btn-nav" onclick="startTest()">Retake test</button>
+          <button class="btn-nav" onclick="showStage('stageCourse')">Other courses</button>
+        </div>
+      `;
+      window.lastLevel = lvl;
+      renderLessons(lvl);
+    }
+
+    function renderLessons(lvl) {
+      const paid = isPaid(lvl);
+      const c = courseInfo();
+      const courseLessons = LESSONS[currentTrack][lvl];
+      const list = courseLessons.map((t, i) => `
+        <div class="lesson ${paid ? 'open' : 'locked'}">
+          <span>Lesson ${i + 1} — ${t}</span>
+          <span class="lesson-tag">${paid ? '✓ Unlocked' : '🔒 Locked'}</span>
+        </div>`).join('');
+      document.getElementById('lessonsBox').innerHTML = `
+        <div class="lessons-title">${c.name} lessons · ${lvl}</div>
+        <div class="lessons">${list}</div>
+        ${paid ? '' : `
+        <div class="paywall">
+          <span class="price">${PRICE}</span>
+          <p>Unlock all ${courseLessons.length} lessons matched to your ${c.name} (${lvl}) level.</p>
+          <button class="btn-nav primary" onclick="openPay()">Unlock lessons</button>
+        </div>`}`;
+    }
+
+    function openPay() {
+      const c = courseInfo();
+      document.getElementById('payInfo').textContent = `${c.name} · ${window.lastLevel} lessons — ${PRICE}`;
+      document.getElementById('payBtn').textContent = 'Pay ' + PRICE;
+      document.getElementById('payBtn').disabled = false;
+      document.getElementById('payModal').classList.add('show');
+    }
+    function closePay() { document.getElementById('payModal').classList.remove('show'); }
+
+    function confirmPay() {
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true; btn.textContent = 'Processing…';
+      setTimeout(() => {
+        try { localStorage.setItem(`paid:tech:${currentTrack}:${window.lastLevel}`, '1'); } catch (e) {}
+        closePay();
+        renderLessons(window.lastLevel);
+      }, 1200);
+    }
+
+    buildCourseGrid();
+  </script>
+
+</body>
+</html>
