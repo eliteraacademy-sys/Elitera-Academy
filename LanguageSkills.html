@@ -356,6 +356,8 @@
     .lang-flag .flag { width: 66px; height: 44px; vertical-align: top; }
     .lang-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--blue); display: block; }
     .lang-native { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    .choice-grid { max-width: 560px; }
+    .choice-icon { font-size: 2.4rem; display: block; margin-bottom: 0.8rem; }
     .stage-head { text-align: center; padding: 0 5vw 2rem; }
     .stage-head h2 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 2rem; color: var(--blue); margin: 1.5rem 0 0.4rem; }
     .stage-head p { font-size: 0.8rem; color: var(--muted); }
@@ -403,23 +405,43 @@
     <div class="lang-grid" id="langGrid"></div>
   </div>
 
-  <!-- STAGE 2: LEVEL (inside the chosen language) -->
-  <div class="stage" id="stageLevel">
+  <!-- STAGE 1b: ENGLISH CHOICE (Level test / Technical English) -->
+  <div class="stage" id="stageChoice">
     <div class="stage-head">
       <button class="btn-nav" onclick="showStage('stageLang')">← All languages</button>
-      <h2 id="levelTitle"></h2>
-      <p>Choose the level of your exam.</p>
+      <h2 id="choiceTitle"></h2>
+      <p>Choose what you want to do.</p>
     </div>
-    <div class="level-selector">
-      <button class="level-btn" onclick="selectLevel('beginner')">A1 / A2 (Beginner)</button>
-      <button class="level-btn" onclick="selectLevel('intermediate')">B1 / B2 (Intermediate)</button>
-      <button class="level-btn" onclick="selectLevel('advanced')">C1 / C2 (Advanced)</button>
+    <div class="lang-grid choice-grid">
+      <button class="lang-card" onclick="startTest()">
+        <span class="choice-icon">📝</span>
+        <span class="lang-name">Level</span>
+        <span class="lang-native">Find your level</span>
+      </button>
+      <button class="lang-card" onclick="showStage('stageTech')">
+        <span class="choice-icon">⚙️</span>
+        <span class="lang-name">Technical English</span>
+        <span class="lang-native">Specialised English</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STAGE 1c: TECHNICAL ENGLISH (empty for now) -->
+  <div class="stage" id="stageTech">
+    <div class="stage-head">
+      <button class="btn-nav" onclick="showStage('stageChoice')">← Back</button>
+      <h2>Technical English</h2>
     </div>
   </div>
 
   <!-- STAGE 3: EXAM -->
   <!-- QUIZ CONTENT -->
   <div class="stage" id="stageQuiz">
+  <div class="stage-head">
+    <button class="btn-nav" onclick="leaveTest()">← Back</button>
+    <h2 id="testTitle"></h2>
+    <p>Answer all 10 questions. The test decides your level.</p>
+  </div>
   <div class="quiz-wrap">
     <div class="progress-bar-wrap">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -617,16 +639,16 @@
     }
 
     const LANGS = [
-      { id: 'english', name: 'English', native: 'English',  flag: flagSVG('gb') },
-      { id: 'french',  name: 'French',  native: 'Français', flag: flagSVG('fr') },
-      { id: 'italian', name: 'Italian', native: 'Italiano', flag: flagSVG('it') },
-      { id: 'german',  name: 'German',  native: 'Deutsch',  flag: flagSVG('de') },
-      { id: 'spanish', name: 'Spanish', native: 'Español',  flag: flagSVG('es') },
-      { id: 'chinese', name: 'Chinese', native: '中文',      flag: flagSVG('cn') }
+      { id: 'english', name: 'English', native: 'English',  get flag() { return flagSVG('gb'); } },
+      { id: 'french',  name: 'French',  native: 'Français', get flag() { return flagSVG('fr'); } },
+      { id: 'italian', name: 'Italian', native: 'Italiano', get flag() { return flagSVG('it'); } },
+      { id: 'german',  name: 'German',  native: 'Deutsch',  get flag() { return flagSVG('de'); } },
+      { id: 'spanish', name: 'Spanish', native: 'Español',  get flag() { return flagSVG('es'); } },
+      { id: 'chinese', name: 'Chinese', native: '中文',      get flag() { return flagSVG('cn'); } }
     ];
-    const PRICE = '2,000 DZD';   // <- change the lesson price here
+    const PRICE = '4,000 DA';   // <- change the lesson price here
     const LEVELS = ['A1','A2','B1','B2','C1','C2'];
-    const GROUP_START = { beginner: 0, intermediate: 2, advanced: 4 };
+    const TIER_COUNT = { beginner: 3, intermediate: 4, advanced: 3 };   // 10 questions in total
     // Lesson titles per level (edit freely). Every language gets the same outline.
     const LESSONS = {
       A1: ["Greetings & introductions","Numbers, days & colours","Present tense basics","Food, family & everyday words"],
@@ -638,7 +660,7 @@
     };
 
     let currentTrack = 'english';
-    let currentLevel = 'beginner';
+    let testQs = [];
     let currentIndex = 0;
     let answered = [];
 
@@ -660,13 +682,31 @@
 
     function selectTrack(track) {
       currentTrack = track;
-      const l = langInfo();
-      document.getElementById('levelTitle').innerHTML = `${l.flag} ${l.name}`;
-      showStage('stageLevel');
+      if (track === 'english') {
+        document.getElementById('choiceTitle').innerHTML = `${langInfo().flag} ${langInfo().name}`;
+        showStage('stageChoice');
+      } else {
+        startTest();
+      }
     }
 
-    function selectLevel(level) {
-      currentLevel = level;
+    function leaveTest() {
+      showStage(currentTrack === 'english' ? 'stageChoice' : 'stageLang');
+    }
+
+    // 10 questions: 3 easy, 4 medium, 3 hard (random pick from each pool, easiest first).
+    function buildTest(track) {
+      const pick = (arr, n) => arr.map(q => [Math.random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(x => x[1]);
+      const qs = [];
+      ['beginner', 'intermediate', 'advanced'].forEach(tier =>
+        pick(questions[track][tier], TIER_COUNT[tier]).forEach(q => qs.push({ ...q, tier })));
+      return qs;
+    }
+
+    function startTest() {
+      testQs = buildTest(currentTrack);
+      const l = langInfo();
+      document.getElementById('testTitle').innerHTML = `${l.flag} ${l.name} · Level test`;
       resetQuiz();
       showStage('stageQuiz');
     }
@@ -681,7 +721,7 @@
     }
 
     function getQuestions() {
-      return questions[currentTrack][currentLevel];
+      return testQs;
     }
 
     function renderQuestion() {
@@ -787,10 +827,15 @@
       }
     }
 
-    function assessedLevel(pct) {
-      const start = GROUP_START[currentLevel];
-      const i = pct >= 80 ? start + 1 : pct >= 60 ? start : Math.max(start - 1, 0);
-      return LEVELS[i];
+    // The test decides the level from how far you get through easy / medium / hard questions.
+    function placeLevel() {
+      const sc = { beginner: 0, intermediate: 0, advanced: 0 };
+      testQs.forEach((q, i) => { if (answered[i] === q.answer) sc[q.tier]++; });
+      const b = sc.beginner, m = sc.intermediate, a = sc.advanced;   // out of 3, 4, 3
+      if (b < 2) return 'A1';
+      if (m < 2) return 'A2';
+      if (a < 2) return m >= 3 ? 'B2' : 'B1';
+      return (a === 3 && m >= 3) ? 'C2' : 'C1';
     }
 
     // Demo storage: a real site must check payment on a server, not in the browser.
@@ -804,12 +849,10 @@
       qs.forEach((q, i) => { if (answered[i] === q.answer) correct++; });
       const total = qs.length;
       const pct = Math.round((correct / total) * 100);
-      const lvl = assessedLevel(pct);
+      const lvl = placeLevel();
       const l = langInfo();
 
-      const desc = pct >= 80 ? 'Excellent result. You are clearly ready for the next stage of your learning.'
-                 : pct >= 60 ? 'Solid result. Your lessons will reinforce your base and fill the remaining gaps.'
-                 : 'Your lessons will start one step lower so you can build a firm foundation.';
+      const desc = `Based on your answers, your ${l.name} level is ${lvl}. The lessons below match this level.`;
 
       document.getElementById('questionContainer').style.display = 'none';
       document.getElementById('quizNav').style.display = 'none';
@@ -820,7 +863,7 @@
       card.classList.add('show');
       card.innerHTML = `
         <div class="results-score">${pct}%</div>
-        <div class="results-label">${l.flag} ${l.name} exam result</div>
+        <div class="results-label">${l.flag} ${l.name} level test result</div>
         <div class="results-level">Your level: ${lvl}</div>
         <p class="results-desc">${desc}</p>
         <div class="results-breakdown">
@@ -830,8 +873,7 @@
         </div>
         <div id="lessonsBox"></div>
         <div class="result-actions">
-          <button class="btn-nav" onclick="resetQuiz()">Retake exam</button>
-          <button class="btn-nav" onclick="showStage('stageLevel')">Change level</button>
+          <button class="btn-nav" onclick="startTest()">Retake test</button>
           <button class="btn-nav" onclick="showStage('stageLang')">Other languages</button>
         </div>
       `;
