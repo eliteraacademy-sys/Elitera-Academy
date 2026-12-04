@@ -81,10 +81,10 @@
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(2.5rem, 6vw, 4.5rem);
       font-weight: 300;
-      color: var(--off-white);
+      color: var(--blue);
       margin-bottom: 0.8rem;
     }
-    .page-header h1 em { font-style: italic; color: var(--blue); }
+    .page-header h1 em { font-style: italic; color: inherit; }
     .page-header p {
       font-size: 0.85rem;
       color: var(--muted);
@@ -345,6 +345,42 @@
         grid-template-columns: 1fr;
       }
     }
+    /* LANGUAGE GRID + STAGES */
+    .stage { display: none; }
+    .stage.show { display: block; }
+    .lang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; max-width: 900px; margin: 0 auto; padding: 0 5vw 5rem; }
+    .lang-card { background: var(--white); border: 1px solid rgba(26,26,140,0.12); border-top: 3px solid var(--blue); padding: 2rem 1.5rem; text-align: center; cursor: pointer; font-family: inherit; transition: transform 0.25s, box-shadow 0.25s; }
+    .lang-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(26,26,140,0.1); }
+    .flag { width: 1.5em; height: 1em; vertical-align: -0.13em; border: 1px solid rgba(0,0,0,0.18); }
+    .lang-flag { display: block; margin-bottom: 0.8rem; }
+    .lang-flag .flag { width: 66px; height: 44px; vertical-align: top; }
+    .lang-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--blue); display: block; }
+    .lang-native { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    .stage-head { text-align: center; padding: 0 5vw 2rem; }
+    .stage-head h2 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 2rem; color: var(--blue); margin: 1.5rem 0 0.4rem; }
+    .stage-head p { font-size: 0.8rem; color: var(--muted); }
+
+    /* LESSONS + PAYWALL */
+    .lessons-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--blue); margin: 2rem 0 1rem; }
+    .lessons { text-align: left; margin-bottom: 1.5rem; }
+    .lesson { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 1.2rem; border: 1px solid rgba(26,26,140,0.15); background: #f5f7ff; margin-bottom: 0.5rem; font-size: 0.8rem; }
+    .lesson.locked span:first-child { filter: blur(3px); user-select: none; }
+    .lesson-tag { font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--blue); white-space: nowrap; }
+    .lesson.open .lesson-tag { color: var(--green); }
+    .paywall { border: 1px dashed var(--blue); background: var(--blue-light); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .paywall .price { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--blue); display: block; }
+    .paywall p { font-size: 0.75rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.6; }
+    .result-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+
+    /* PAYMENT MODAL */
+    .modal-bg { position: fixed; inset: 0; background: rgba(26,26,46,0.55); display: none; place-items: center; z-index: 200; }
+    .modal-bg.show { display: grid; }
+    .modal { background: var(--white); border-top: 4px solid var(--blue); padding: 2.2rem; width: min(420px, 92vw); }
+    .modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--blue); margin-bottom: 0.5rem; }
+    .modal p { font-size: 0.78rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.2rem; }
+    .modal label { display: block; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+    .modal select { width: 100%; padding: 0.7rem; border: 1px solid rgba(26,26,140,0.25); font-family: inherit; margin-bottom: 1.4rem; }
+    .modal .btn-nav { width: 100%; margin-bottom: 0.6rem; }
   </style>
 </head>
 <body>
@@ -359,23 +395,31 @@
   <div class="page-header">
     <span class="eyebrow">Assessment Center</span>
     <h1>Language <em>Proficiency</em> Test</h1>
-    <p>Select your language module and tier system to benchmark your grammar, synthesis, and vocabulary structures.</p>
+    <p>Choose a language, take the exam for your level, then unlock the lessons that match your result.</p>
   </div>
 
-  <!-- LANGUAGE TABS -->
-  <div class="track-tabs">
-    <button class="track-tab active" id="track-english" onclick="selectTrack('english')">🇬🇧 English</button>
-    <button class="track-tab" id="track-german" onclick="selectTrack('german')">🇩🇪 German</button>
+  <!-- STAGE 1: LANGUAGES -->
+  <div class="stage show" id="stageLang">
+    <div class="lang-grid" id="langGrid"></div>
   </div>
 
-  <!-- LEVEL SELECTOR -->
-  <div class="level-selector">
-    <button class="level-btn active" id="level-beginner" onclick="selectLevel('beginner')">A1 / A2 (Beginner)</button>
-    <button class="level-btn" id="level-intermediate" onclick="selectLevel('intermediate')">B1 / B2 (Intermediate)</button>
-    <button class="level-btn" id="level-advanced" onclick="selectLevel('advanced')">C1 / C2 (Advanced)</button>
+  <!-- STAGE 2: LEVEL (inside the chosen language) -->
+  <div class="stage" id="stageLevel">
+    <div class="stage-head">
+      <button class="btn-nav" onclick="showStage('stageLang')">← All languages</button>
+      <h2 id="levelTitle"></h2>
+      <p>Choose the level of your exam.</p>
+    </div>
+    <div class="level-selector">
+      <button class="level-btn" onclick="selectLevel('beginner')">A1 / A2 (Beginner)</button>
+      <button class="level-btn" onclick="selectLevel('intermediate')">B1 / B2 (Intermediate)</button>
+      <button class="level-btn" onclick="selectLevel('advanced')">C1 / C2 (Advanced)</button>
+    </div>
   </div>
 
+  <!-- STAGE 3: EXAM -->
   <!-- QUIZ CONTENT -->
+  <div class="stage" id="stageQuiz">
   <div class="quiz-wrap">
     <div class="progress-bar-wrap">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -388,6 +432,19 @@
     <div class="quiz-nav" id="quizNav">
       <button class="btn-nav" id="btnPrev" onclick="prevQuestion()" disabled>← Previous</button>
       <button class="btn-nav primary" id="btnNext" onclick="nextQuestion()" disabled>Next →</button>
+    </div>
+  </div>
+  </div>
+
+  <!-- PAYMENT MODAL -->
+  <div class="modal-bg" id="payModal">
+    <div class="modal">
+      <h3>Unlock your lessons</h3>
+      <p id="payInfo"></p>
+      <label for="payMethod">Payment method</label>
+      <select id="payMethod"><option>Edahabia / CIB card</option><option>Visa / Mastercard</option></select>
+      <button class="btn-nav primary" id="payBtn" onclick="confirmPay()">Pay now</button>
+      <button class="btn-nav" onclick="closePay()">Cancel</button>
     </div>
   </div>
 
@@ -441,25 +498,177 @@
       }
     };
 
+    const Q = (q, options, answer) => ({ q, options, answer });
+    Object.assign(questions, {
+      french: {
+        beginner: [
+          Q("Comment dit-on « Hello » en français ?", ["Bonjour","Merci","Au revoir","S'il vous plaît"], 0),
+          Q("Choisissez l'article : ___ maison", ["le","la","un","les"], 1),
+          Q("Complétez : Je ___ étudiant.", ["suis","es","est","êtes"], 0),
+          Q("Que signifie « pain » ?", ["Water","Bread","Cheese","Milk"], 1),
+          Q("Complétez : Nous ___ à Paris.", ["habite","habites","habitons","habitez"], 2)
+        ],
+        intermediate: [
+          Q("Passé composé de « finir » (il) :", ["il a fini","il est fini","il finit","il finissait"], 0),
+          Q("Complétez : Si j'avais le temps, je ___ plus.", ["voyagerai","voyagerais","voyage","voyagé"], 1),
+          Q("Pronom correct : Je ___ ai donné le livre. (à Marie)", ["lui","la","le","leur"], 0),
+          Q("Choisissez la phrase correcte :", ["Je vais au la banque.","Je vais à la banque.","Je vais en la banque.","Je vais de la banque."], 1),
+          Q("Complétez : Il faut que tu ___ tôt.", ["viens","viennes","venir","venais"], 1)
+        ],
+        advanced: [
+          Q("Choisissez l'emploi correct du subjonctif :", ["Bien qu'il pleut, nous sortons.","Bien qu'il pleuve, nous sortons.","Bien qu'il pleuvra, nous sortons.","Bien qu'il pleuvait, nous sortons."], 1),
+          Q("Que signifie « nonobstant » ?", ["À cause de","Malgré","Grâce à","Avant"], 1),
+          Q("Complétez : Les lettres que j'ai ___ sont arrivées.", ["écrit","écrites","écrite","écrits"], 1),
+          Q("Quel mot est un synonyme de « éphémère » ?", ["Durable","Fugace","Immense","Obscur"], 1),
+          Q("Complétez : Quoi qu'il ___, je resterai.", ["arrive","arrivera","arrivait","arrivé"], 0)
+        ]
+      },
+      italian: {
+        beginner: [
+          Q("Come si dice « Good evening » in italiano?", ["Buongiorno","Buonasera","Buonanotte","Arrivederci"], 1),
+          Q("Articolo corretto: ___ ragazza", ["il","lo","la","i"], 2),
+          Q("Completa: Io ___ di Roma.", ["sei","è","sono","siamo"], 2),
+          Q("Che cosa significa « acqua »?", ["Water","Wine","Bread","Milk"], 0),
+          Q("Completa: Loro ___ la pizza.", ["mangio","mangiano","mangia","mangiate"], 1)
+        ],
+        intermediate: [
+          Q("Passato prossimo di « andare » (io, maschile):", ["ho andato","sono andato","andavo","andai"], 1),
+          Q("Completa: Se ___ tempo, verrei con te.", ["ho","avessi","avrò","avevo"], 1),
+          Q("Pronome corretto: Do il libro a Marco → ___ do il libro.", ["Lo","Gli","Li","Le"], 1),
+          Q("Completa: Ieri ___ molto freddo.", ["è fatto","faceva","fa","farà"], 1),
+          Q("Scegli la frase corretta:", ["Mi piace i gatti.","Mi piacciono i gatti.","Mi piacciono il gatto.","Mi piace gatti."], 1)
+        ],
+        advanced: [
+          Q("Congiuntivo corretto: Penso che lui ___ ragione.", ["ha","abbia","avrà","aveva"], 1),
+          Q("Che cosa significa « nonostante »?", ["Perché","Malgrado","Dunque","Infatti"], 1),
+          Q("Completa: Se avessi saputo, ___ venuto.", ["sarei","ero","sarò","fossi"], 0),
+          Q("Sinonimo di « effimero »:", ["Duraturo","Passeggero","Enorme","Chiaro"], 1),
+          Q("Completa: Il libro ___ ti ho parlato è qui.", ["che","di cui","cui","quale"], 1)
+        ]
+      },
+      spanish: {
+        beginner: [
+          Q("¿Cómo se dice « Thank you » en español?", ["Hola","Gracias","Adiós","Por favor"], 1),
+          Q("Artículo correcto: ___ casa", ["el","la","los","un"], 1),
+          Q("Completa: Yo ___ estudiante.", ["soy","eres","es","somos"], 0),
+          Q("¿Qué significa « leche »?", ["Milk","Water","Bread","Juice"], 0),
+          Q("Completa: Nosotros ___ en Madrid.", ["vivo","vives","vivimos","viven"], 2)
+        ],
+        intermediate: [
+          Q("Pretérito de « comer » (ella):", ["comió","comía","comerá","come"], 0),
+          Q("Completa: Si tuviera tiempo, ___ contigo.", ["iré","iría","voy","fui"], 1),
+          Q("Elige la frase correcta:", ["Soy cansado.","Estoy cansado.","Tengo cansado.","Hago cansado."], 1),
+          Q("Completa: Quiero que tú ___ pronto.", ["vienes","vengas","venir","vendrás"], 1),
+          Q("Pronombre: Le doy el libro a María → ___ doy el libro.", ["Lo","Le","La","Les"], 1)
+        ],
+        advanced: [
+          Q("Completa: Ojalá ___ más tiempo ahora.", ["tengo","tuviera","tenga","tendré"], 1),
+          Q("¿Qué significa « sin embargo »?", ["Por eso","No obstante","Además","Porque"], 1),
+          Q("Completa: Me alegra que ___ venido.", ["has","hayas","habrás","hubiste"], 1),
+          Q("Sinónimo de « efímero »:", ["Duradero","Pasajero","Enorme","Claro"], 1),
+          Q("Completa: Habría ido si me ___ invitado.", ["han","habían","hubieran","habrían"], 2)
+        ]
+      },
+      chinese: {
+        beginner: [
+          Q("How do you say “Hello” in Chinese?", ["你好","谢谢","再见","对不起"], 0),
+          Q("What does “谢谢” mean?", ["Sorry","Thank you","Goodbye","Please"], 1),
+          Q("Complete: 我 ___ 学生。 (I am a student.)", ["是","有","在","去"], 0),
+          Q("Which number is “三”?", ["2","3","4","5"], 1),
+          Q("Choose the correct sentence (I like tea):", ["我喜欢茶。","我茶很。","喜欢茶我。","茶喜欢我吗。"], 0)
+        ],
+        intermediate: [
+          Q("Which particle marks a completed action? 我吃 ___ 饭。", ["了","吗","的","呢"], 0),
+          Q("Choose the measure word: 一 ___ 书", ["个","本","张","条"], 1),
+          Q("Complete: 他比我 ___ 高。", ["很","更","最","都"], 1),
+          Q("What does “因为…所以…” express?", ["Contrast","Cause and result","Time order","Comparison"], 1),
+          Q("Choose the correct word order:", ["我在学校学习中文。","我学习在学校中文。","在学校我中文学习。","学习我在学校中文。"], 0)
+        ],
+        advanced: [
+          Q("What does “尽管…但是…” mean?", ["Because…so…","Although…yet…","If…then…","Not only…but also…"], 1),
+          Q("Which idiom means “to kill two birds with one stone”?", ["一箭双雕","画蛇添足","亡羊补牢","守株待兔"], 0),
+          Q("Choose the correct 把-sentence:", ["我把作业做完了。","我把做完作业了。","把我作业做完了。","我作业把做完了。"], 0),
+          Q("What is “缘分”?", ["Fate that brings people together","Money","Speed","Anger"], 0),
+          Q("Which is a formal word for “to discuss”?", ["商讨","打算","喜欢","经过"], 0)
+        ]
+      }
+    });
+
+    // Flags are drawn as SVG because Windows shows flag emojis as letters (GB, FR...).
+    let flagId = 0;
+    function flagSVG(code) {
+      const svg3 = (inner) => `<svg class="flag" viewBox="0 0 3 2">${inner}</svg>`;
+      const bars = (c) => c.map((col, i) => `<rect x="${i}" width="1" height="2" fill="${col}"/>`).join('');
+      const star = (cx, cy, r, rot) => Array.from({ length: 10 }, (_, i) => {
+        const a = (rot + i * 36) * Math.PI / 180, rr = i % 2 ? r * 0.382 : r;
+        return (cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2);
+      }).join(' ');
+      if (code === 'gb') {
+        const id = 'uk' + (flagId++);
+        return `<svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="none"><clipPath id="${id}"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#${id})" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>`;
+      }
+      if (code === 'fr') return svg3(bars(['#0055A4', '#FFFFFF', '#EF4135']));
+      if (code === 'it') return svg3(bars(['#009246', '#FFFFFF', '#CE2B37']));
+      if (code === 'de') return svg3('<rect width="3" height="0.67" fill="#000"/><rect y="0.67" width="3" height="0.67" fill="#DD0000"/><rect y="1.33" width="3" height="0.67" fill="#FFCE00"/>');
+      if (code === 'es') return svg3('<rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/>');
+      const small = [[10, 2], [12, 4], [12, 7], [10, 9]].map(([x, y]) =>
+        `<polygon points="${star(x, y, 1, Math.atan2(5 - y, 5 - x) * 180 / Math.PI)}" fill="#FFDE00"/>`).join('');
+      return `<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#DE2910"/><polygon points="${star(5, 5, 3, -90)}" fill="#FFDE00"/>${small}</svg>`;
+    }
+
+    const LANGS = [
+      { id: 'english', name: 'English', native: 'English',  flag: flagSVG('gb') },
+      { id: 'french',  name: 'French',  native: 'Français', flag: flagSVG('fr') },
+      { id: 'italian', name: 'Italian', native: 'Italiano', flag: flagSVG('it') },
+      { id: 'german',  name: 'German',  native: 'Deutsch',  flag: flagSVG('de') },
+      { id: 'spanish', name: 'Spanish', native: 'Español',  flag: flagSVG('es') },
+      { id: 'chinese', name: 'Chinese', native: '中文',      flag: flagSVG('cn') }
+    ];
+    const PRICE = '2,000 DZD';   // <- change the lesson price here
+    const LEVELS = ['A1','A2','B1','B2','C1','C2'];
+    const GROUP_START = { beginner: 0, intermediate: 2, advanced: 4 };
+    // Lesson titles per level (edit freely). Every language gets the same outline.
+    const LESSONS = {
+      A1: ["Greetings & introductions","Numbers, days & colours","Present tense basics","Food, family & everyday words"],
+      A2: ["Daily routines & telling time","Past tense essentials","Shopping & asking directions","Writing short messages"],
+      B1: ["Giving opinions & reasons","Conditionals & future plans","Travel & workplace conversations","Reading short articles"],
+      B2: ["Complex sentences & connectors","Passive voice & reported speech","Debates & presentations","Formal emails & reports"],
+      C1: ["Nuance, register & idioms","Advanced grammar structures","Academic & professional writing","Understanding native-speed media"],
+      C2: ["Style & rhetoric mastery","Literature & cultural texts","Translation & interpretation","Exam-level fluency drills"]
+    };
+
     let currentTrack = 'english';
     let currentLevel = 'beginner';
     let currentIndex = 0;
     let answered = [];
 
+    function showStage(id) {
+      document.querySelectorAll('.stage').forEach(el => el.classList.toggle('show', el.id === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildLangGrid() {
+      document.getElementById('langGrid').innerHTML = LANGS.map(l => `
+        <button class="lang-card" onclick="selectTrack('${l.id}')">
+          <span class="lang-flag">${l.flag}</span>
+          <span class="lang-name">${l.name}</span>
+          <span class="lang-native">${l.native}</span>
+        </button>`).join('');
+    }
+
+    function langInfo() { return LANGS.find(l => l.id === currentTrack); }
+
     function selectTrack(track) {
       currentTrack = track;
-      document.querySelectorAll('.track-tab').forEach((btn) => {
-        btn.classList.toggle('active', btn.id === `track-${track}`);
-      });
-      resetQuiz();
+      const l = langInfo();
+      document.getElementById('levelTitle').innerHTML = `${l.flag} ${l.name}`;
+      showStage('stageLevel');
     }
 
     function selectLevel(level) {
       currentLevel = level;
-      document.querySelectorAll('.level-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.id === `level-${level}`);
-      });
       resetQuiz();
+      showStage('stageQuiz');
     }
 
     function resetQuiz() {
@@ -578,28 +787,29 @@
       }
     }
 
+    function assessedLevel(pct) {
+      const start = GROUP_START[currentLevel];
+      const i = pct >= 80 ? start + 1 : pct >= 60 ? start : Math.max(start - 1, 0);
+      return LEVELS[i];
+    }
+
+    // Demo storage: a real site must check payment on a server, not in the browser.
+    function isPaid(lvl) {
+      try { return localStorage.getItem(`paid:${currentTrack}:${lvl}`) === '1'; } catch (e) { return false; }
+    }
+
     function showResults() {
       const qs = getQuestions();
       let correct = 0;
-      
-      qs.forEach((q, i) => {
-        if (answered[i] === q.answer) correct++;
-      });
-      
+      qs.forEach((q, i) => { if (answered[i] === q.answer) correct++; });
       const total = qs.length;
       const pct = Math.round((correct / total) * 100);
+      const lvl = assessedLevel(pct);
+      const l = langInfo();
 
-      let rankLabel, rankDesc;
-      if (pct >= 80) {
-        rankLabel = currentLevel === 'beginner' ? 'Tier II — Fluent Operational' : currentLevel === 'intermediate' ? 'Tier IV — Command Advanced' : 'Tier VI — Biliterate Expert';
-        rankDesc = 'Splendid synthesis. Your processing speed and core semantic alignment match absolute elite benchmarks.';
-      } else if (pct >= 60) {
-        rankLabel = currentLevel === 'beginner' ? 'Tier I — Functional Basic' : currentLevel === 'intermediate' ? 'Tier III — Mid-Tier Command' : 'Tier V — High Proficiency';
-        rankDesc = 'Baseline criteria achieved. Continued immersion cycles will structuralize deeper intuition frameworks.';
-      } else {
-        rankLabel = 'Syntax Disaligned';
-        rankDesc = 'Structural discrepancies identified. Re-evaluate lexicon databases and parameter constraints to refresh metrics.';
-      }
+      const desc = pct >= 80 ? 'Excellent result. You are clearly ready for the next stage of your learning.'
+                 : pct >= 60 ? 'Solid result. Your lessons will reinforce your base and fill the remaining gaps.'
+                 : 'Your lessons will start one step lower so you can build a firm foundation.';
 
       document.getElementById('questionContainer').style.display = 'none';
       document.getElementById('quizNav').style.display = 'none';
@@ -610,28 +820,66 @@
       card.classList.add('show');
       card.innerHTML = `
         <div class="results-score">${pct}%</div>
-        <div class="results-label">Assessed Language Matrix</div>
-        <div class="results-level">${rankLabel}</div>
-        <p class="results-desc">${rankDesc}</p>
+        <div class="results-label">${l.flag} ${l.name} exam result</div>
+        <div class="results-level">Your level: ${lvl}</div>
+        <p class="results-desc">${desc}</p>
         <div class="results-breakdown">
-          <div class="breakdown-item">
-            <span class="breakdown-num green">${correct}</span>
-            <span class="breakdown-tag">Passed Points</span>
-          </div>
-          <div class="breakdown-item">
-            <span class="breakdown-num red">${total - correct}</span>
-            <span class="breakdown-tag">Errors Found</span>
-          </div>
-          <div class="breakdown-item">
-            <span class="breakdown-num" style="color:var(--blue)">${total}</span>
-            <span class="breakdown-tag">Total Tested</span>
-          </div>
+          <div class="breakdown-item"><span class="breakdown-num green">${correct}</span><span class="breakdown-tag">Correct</span></div>
+          <div class="breakdown-item"><span class="breakdown-num red">${total - correct}</span><span class="breakdown-tag">Wrong</span></div>
+          <div class="breakdown-item"><span class="breakdown-num" style="color:var(--blue)">${total}</span><span class="breakdown-tag">Total</span></div>
         </div>
-        <button class="btn-nav primary" onclick="resetQuiz()" style="margin:0 auto;display:block">Restart Evaluation Matrix</button>
+        <div id="lessonsBox"></div>
+        <div class="result-actions">
+          <button class="btn-nav" onclick="resetQuiz()">Retake exam</button>
+          <button class="btn-nav" onclick="showStage('stageLevel')">Change level</button>
+          <button class="btn-nav" onclick="showStage('stageLang')">Other languages</button>
+        </div>
       `;
+      window.lastLevel = lvl;
+      renderLessons(lvl);
     }
 
-    renderQuestion();
+    function renderLessons(lvl) {
+      const paid = isPaid(lvl);
+      const l = langInfo();
+      const list = LESSONS[lvl].map((t, i) => `
+        <div class="lesson ${paid ? 'open' : 'locked'}">
+          <span>Lesson ${i + 1} — ${t}</span>
+          <span class="lesson-tag">${paid ? '✓ Unlocked' : '🔒 Locked'}</span>
+        </div>`).join('');
+      document.getElementById('lessonsBox').innerHTML = `
+        <div class="lessons-title">${l.name} lessons · Level ${lvl}</div>
+        <div class="lessons">${list}</div>
+        ${paid ? '' : `
+        <div class="paywall">
+          <span class="price">${PRICE}</span>
+          <p>Unlock all ${LESSONS[lvl].length} lessons matched to your ${l.name} ${lvl} level.</p>
+          <button class="btn-nav primary" onclick="openPay()">Unlock lessons</button>
+        </div>`}`;
+    }
+
+    function openPay() {
+      const l = langInfo();
+      document.getElementById('payInfo').textContent = `${l.name} · Level ${window.lastLevel} lessons — ${PRICE}`;
+      document.getElementById('payBtn').textContent = 'Pay ' + PRICE;
+      document.getElementById('payBtn').disabled = false;
+      document.getElementById('payModal').classList.add('show');
+    }
+    function closePay() { document.getElementById('payModal').classList.remove('show'); }
+
+    function confirmPay() {
+      // DEMO CHECKOUT: replace this with a real payment provider (redirect to its checkout page,
+      // then unlock only after the provider confirms payment on your server).
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true; btn.textContent = 'Processing…';
+      setTimeout(() => {
+        try { localStorage.setItem(`paid:${currentTrack}:${window.lastLevel}`, '1'); } catch (e) {}
+        closePay();
+        renderLessons(window.lastLevel);
+      }, 1200);
+    }
+
+    buildLangGrid();
   </script>
 
 </body>
